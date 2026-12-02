@@ -4,28 +4,38 @@ import { CartContext } from './CartContext';
 export function CartProvider({ children }) {
   const [cart, setCart] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('cart')) || [];
+      const saved = JSON.parse(localStorage.getItem('cart'));
+      return Array.isArray(saved)
+        ? saved.filter((item) => item && typeof item._id === 'string' && Number.isFinite(Number(item.price)) && Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0)
+        : [];
     } catch {
       return [];
     }
   });
 
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cart));
+    try {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    } catch (error) {
+      console.error('Could not save cart:', error);
+    }
   }, [cart]);
 
   // 🛒 Add to cart
   const addToCart = (product, quantity = 1) => {
+    const stock = Number(product?.stock);
+    const amount = Number(quantity);
+    if (!product?._id || !Number.isInteger(amount) || amount < 1 || !Number.isFinite(stock) || stock < 1) return;
     setCart((prev) => {
       const exists = prev.find((item) => item._id === product._id);
       if (exists) {
         return prev.map((item) =>
           item._id === product._id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, ...product, quantity: Math.min(stock, Number(item.quantity) + amount) }
             : item
         );
       }
-      return [...prev, { ...product, quantity }];
+      return [...prev, { ...product, quantity: Math.min(stock, amount) }];
     });
   };
 
@@ -36,9 +46,9 @@ export function CartProvider({ children }) {
 
   // 🔢 Set exact quantity (base function)
   const updateQuantity = (id, quantity) => {
-    if (quantity < 1) return;
+    if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) return;
     setCart((prev) =>
-      prev.map((item) => (item._id === id ? { ...item, quantity } : item))
+      prev.map((item) => (item._id === id ? { ...item, quantity: Math.min(Number(item.stock) || 0, Number(quantity)) } : item))
     );
   };
 
@@ -52,7 +62,7 @@ export function CartProvider({ children }) {
       prev.map((item) => {
         if (item._id !== id) return item;
         // stock limit
-        if (item.quantity >= item.stock) return item;
+        if (item.quantity >= Number(item.stock)) return item;
         return { ...item, quantity: item.quantity + 1 };
       })
     );

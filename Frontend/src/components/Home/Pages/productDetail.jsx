@@ -15,6 +15,7 @@ import {
   Share2,
   Tag,
   X,
+  Sparkles,
 } from 'lucide-react';
 import { useCart } from '../../ContextAPI/CartContext/useCart';
 import Navbar from './navbar';
@@ -392,6 +393,13 @@ function ProductDetail() {
                 )}
               </div>
 
+              <button
+                type="button"
+                onClick={() => navigate(`/try-on?productId=${product._id}`)}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-900 transition hover:border-black hover:bg-gray-50"
+              >
+                <Sparkles size={17} /> Virtual Try-On
+              </button>
               {/* desktop — add to cart / buy now */}
               <div className="hidden lg:block mt-6">
                 {product.stock === 0 ? (

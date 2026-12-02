@@ -67,3 +67,5 @@ tmp/
 *.pid
 *.seed
 *.pid.lock
+# Locally uploaded product images
+/uploads/

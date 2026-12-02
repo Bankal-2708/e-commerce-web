@@ -19,6 +19,7 @@ const EditProduct = lazy(() => import('./components/Home/Pages/editProduct.jsx')
 const FashionProfile = lazy(() => import('./components/Home/Pages/fashionProfile.jsx'));
 const Cart = lazy(() => import('./components/Home/Pages/Cart.jsx'));
 const ProductDetails = lazy(() => import('./components/Home/Pages/productDetail.jsx'));
+const AIStylist = lazy(() => import('./components/Home/Pages/aiStylist.jsx'));
 
 
 function PageLoader() {
@@ -51,6 +52,7 @@ function App() {
           <Route path="/editProduct/:id" element={<EditProduct />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/ai-stylist" element={<AIStylist />} />
         </Routes>
       </Suspense>
     </div>
