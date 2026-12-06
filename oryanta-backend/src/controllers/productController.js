@@ -79,7 +79,8 @@ export const getMyProducts = async (req, res) => {
 export const getAllProducts = async (req, res) => {
   try {
     const products = await Product.find({ isActive: true })
-      .populate('seller', 'fullName')
+      // 🔥 YAHAN UPDATE KIYA HAI: paymentQR hata kar upiId daala
+      .populate('seller', 'fullName upiId')
       .sort({ createdAt: -1 });
     return res.status(200).json({
       success: true,
@@ -98,7 +99,8 @@ export const getAllProducts = async (req, res) => {
 export const getProductById = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id)
-      .populate('seller', 'fullName email');
+      // 🔥 YAHAN BHI UPDATE KIYA HAI: paymentQR hata kar upiId daala
+      .populate('seller', 'fullName email upiId');
     if (!product) {
       return res.status(404).json({
         success: false,

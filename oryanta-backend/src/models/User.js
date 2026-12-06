@@ -32,24 +32,27 @@ const userSchema = new mongoose.Schema(
       },
       default: 'customer',
     },
+    // 🔥 Naya Field: UPI ID for receiving payments
+    upiId: {
+      type: String,
+      default: null,
+      trim: true,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Encrypt password before saving
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare entered password with hashed password in database
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
-
 
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
@@ -59,4 +62,3 @@ userSchema.set('toJSON', {
 });
 
 export const User = mongoose.model('User', userSchema);
-// export default User;

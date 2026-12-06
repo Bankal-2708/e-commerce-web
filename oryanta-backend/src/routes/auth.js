@@ -4,18 +4,12 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Register / Sign up
+// Ab FormData nahi, direct JSON aa raha hai
 router.post('/register', register);
 router.post('/signup', register);
 
-// Login
 router.post('/login', login);
-
-// Logout
 router.post('/logout', logout);
-
-// Get current user profile
 router.get('/me', protect, getMe);
 
 export default router;
-

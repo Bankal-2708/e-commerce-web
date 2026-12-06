@@ -72,7 +72,11 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const register = async ({ fullName, email, password, userRole: role }) => {
+  /**
+   * Register — ab simple JSON bhej rahe hain kyunki QR image nahi,
+   * direct Seller ki UPI ID (text) aa rahi hai.
+   */
+  const register = async ({ fullName, email, password, userRole: role, upiId }) => {
     setLoading(true);
     setError(null);
 
@@ -81,7 +85,13 @@ export function AuthProvider({ children }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ fullName, email, password, userRole: role }),
+        body: JSON.stringify({ 
+          fullName, 
+          email, 
+          password, 
+          userRole: role, 
+          upiId  // 👈 UPI ID yahan bhej rahe hain
+        }), 
       });
 
       const data = await res.json();

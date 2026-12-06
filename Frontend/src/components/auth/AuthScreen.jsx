@@ -22,6 +22,7 @@ function AuthScreen() {
     email: '',
     password: '',
     userRole: 'customer',
+    upiId: '', // 👈 QR ki jagah ab UPI ID save hogi
   });
 
   const isLogin = activeTab === 'login';
@@ -94,6 +95,8 @@ function AuthScreen() {
         email: signupForm.email,
         password: signupForm.password,
         userRole: signupForm.userRole,
+        // 🔥 Sirf seller ke case me UPI ID bhejo
+        upiId: signupForm.userRole === 'seller' ? signupForm.upiId : null,
       });
 
       if (res.success) {
@@ -279,6 +282,39 @@ function AuthScreen() {
                       Sell on Oryanta
                     </p>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 🔥 UPI ID Input (Sirf Seller ke liye dikhega) */}
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              !isLogin && signupForm.userRole === 'seller'
+                ? 'grid-rows-[1fr] opacity-100 mt-1'
+                : 'grid-rows-[0fr] opacity-0 pointer-events-none mt-0'
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className="text-left pb-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-sm font-semibold text-gray-900">
+                    Payment UPI ID
+                  </p>
+                  <span className="text-xs text-gray-400 font-normal">(optional)</span>
+                </div>
+                <p className="text-xs text-gray-400 mb-3">
+                  Buyers isi ID pe direct online payment karenge. (e.g. 9876543210@ybl)
+                </p>
+
+                <div className="w-full flex items-center bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-[0_1px_4px_rgba(0,0,0,0.04)] focus-within:border-gray-300">
+                  <input
+                    type="text"
+                    placeholder="yourname@upi"
+                    value={signupForm.upiId}
+                    onChange={(e) => setSignupForm((p) => ({ ...p, upiId: e.target.value }))}
+                    className="w-full text-sm md:text-base text-gray-800 placeholder-gray-400 outline-none bg-transparent"
+                  />
                 </div>
               </div>
             </div>
