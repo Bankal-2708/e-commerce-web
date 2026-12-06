@@ -16,8 +16,10 @@ const parseList = (value) => (Array.isArray(value)
   .filter(Boolean);
 
 const badRequest = (res, message) => res.status(400).json({ success: false, message });
-const serverUrl = () => (process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, '');
-const imageUrls = (files) => files.map(({ urlPath }) => `${serverUrl()}${urlPath}`);
+// const serverUrl = () => (process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, '');
+// const imageUrls = (files) => files.map(({ urlPath }) => `${serverUrl()}${urlPath}`);
+
+const imageUrls = (files) => files.map(({ urlPath }) => urlPath);
 
 // GET / - list active products
 router.get('/', async (req, res) => {

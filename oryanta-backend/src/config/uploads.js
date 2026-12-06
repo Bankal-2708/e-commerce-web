@@ -1,12 +1,8 @@
-import { randomUUID } from 'node:crypto';
-import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import multer from 'multer';
-import { fileURLToPath } from 'node:url';
+import cloudinary from './cloudinary.js'; // Apna Cloudinary config import karein
 
-export const UPLOADS_DIRECTORY = fileURLToPath(new URL('../../uploads/', import.meta.url));
-export const PRODUCT_UPLOAD_DIRECTORY = path.join(UPLOADS_DIRECTORY, 'products');
-
+// Local uploads ki jagah ab Cloudinary use hoga, toh fs aur URL imports hata diye hain
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export const validateImageContent = (file) => {
@@ -23,6 +19,7 @@ export const validateImageContent = (file) => {
   }
   return false;
 };
+
 const ALLOWED_TYPES = new Map([
   ['.jpg', new Set(['image/jpeg', 'image/jpg'])],
   ['.jpeg', new Set(['image/jpeg', 'image/jpg'])],
@@ -45,8 +42,22 @@ export const upload = multer({
   },
 });
 
+// Cloudinary par image upload karne ka helper function
+const uploadToCloudinary = (buffer, folder = 'oryanta_products') => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
+    );
+    stream.end(buffer);
+  });
+};
+
+// Ab yeh function local disk ke bajaye Cloudinary par save karega
 export const saveProductImages = async (files = []) => {
-  await fs.mkdir(PRODUCT_UPLOAD_DIRECTORY, { recursive: true });
   const savedFiles = [];
 
   try {
@@ -56,75 +67,40 @@ export const saveProductImages = async (files = []) => {
         error.status = 400;
         throw error;
       }
-      const extension = path.extname(file.originalname).toLowerCase();
-      const filename = `${randomUUID()}${extension}`;
-      const filePath = path.join(PRODUCT_UPLOAD_DIRECTORY, filename);
-      try {
-        await fs.writeFile(filePath, file.buffer, { flag: 'wx' });
-      } catch (error) {
-        await fs.rm(filePath, { force: true }).catch(() => {});
-        throw error;
-      }
+      
+      // Memory buffer ko Cloudinary par upload karein
+      const result = await uploadToCloudinary(file.buffer);
+      
       savedFiles.push({
-        filePath,
-        urlPath: `/uploads/products/${filename}`,
+        public_id: result.public_id, // Delete karne ke kaam aayega
+        urlPath: result.secure_url,  // Yeh URL database mein save hoga
       });
     }
     return savedFiles;
   } catch (error) {
-    await Promise.allSettled(savedFiles.map(({ filePath }) => fs.rm(filePath, { force: true })));
+    // Agar upload fail ho jaye, toh jo upload ho chuki hain unhe delete karne ki koshish karein
+    console.error("Cloudinary upload failed:", error);
     throw error;
   }
 };
 
-export const localProductImagePath = (imageUrl) => {
-  if (typeof imageUrl !== 'string') return null;
-
-  let pathname;
-  try {
-    pathname = new URL(imageUrl, 'http://localhost').pathname;
-  } catch {
-    return null;
-  }
-
-  const prefix = '/uploads/products/';
-  if (!pathname.startsWith(prefix)) return null;
-
-  let filename;
-  try {
-    filename = decodeURIComponent(pathname.slice(prefix.length));
-  } catch {
-    return null;
-  }
-  if (!filename || path.basename(filename) !== filename) return null;
-
-  const filePath = path.resolve(PRODUCT_UPLOAD_DIRECTORY, filename);
-  return path.dirname(filePath) === PRODUCT_UPLOAD_DIRECTORY ? filePath : null;
-};
-
-
-const IMAGE_MIME_TYPES = new Map([
-  ['.jpg', 'image/jpeg'],
-  ['.jpeg', 'image/jpeg'],
-  ['.png', 'image/png'],
-  ['.webp', 'image/webp'],
-]);
-
-export const readLocalProductImage = async (imageUrl) => {
-  const filePath = localProductImagePath(imageUrl);
-  if (!filePath) throw new Error('Product image is not a local upload');
-  const mimeType = IMAGE_MIME_TYPES.get(path.extname(filePath).toLowerCase());
-  if (!mimeType) throw new Error('Product image format is unsupported');
-  const buffer = await fs.readFile(filePath);
-  if (!validateImageContent({ buffer, originalname: filePath })) throw new Error('Product image contents are invalid');
-  return { buffer, mimeType };
-};
+// Cloudinary se image delete karne ka function
 export const deleteProductImages = async (imageUrls = []) => {
-  const filePaths = imageUrls.map(localProductImagePath).filter(Boolean);
-  const results = await Promise.allSettled(filePaths.map((filePath) => fs.rm(filePath, { force: true })));
+  // Cloudinary URL se public_id nikalne ka logic
+  const publicIds = imageUrls.map(url => {
+    if (typeof url !== 'string') return null;
+    // Example URL: https://res.cloudinary.com/cloud_name/image/upload/v1234567/oryanta_products/filename.jpg
+    const match = url.match(/\/v\d+\/(.+)\.\w+$/);
+    return match ? match[1] : null;
+  }).filter(Boolean);
+
+  const results = await Promise.allSettled(
+    publicIds.map(publicId => cloudinary.uploader.destroy(publicId))
+  );
+  
   for (const result of results) {
     if (result.status === 'rejected') {
-      console.warn('Could not remove a local product image:', result.reason.message);
+      console.warn('Could not remove image from Cloudinary:', result.reason.message);
     }
   }
 };

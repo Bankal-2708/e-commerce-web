@@ -4,7 +4,7 @@ import { Product } from '../models/Product.js';
 import { protect } from '../middleware/auth.js';
 import { assertGenerationEnabled, VirtualTryOnError } from '../config/gemini.js';
 import { uploadPersonImage } from '../config/virtualTryOnUpload.js';
-import { readLocalProductImage, validateImageContent } from '../config/uploads.js';
+import { validateImageContent } from '../config/uploads.js';
 import { generateVirtualTryOn } from '../services/virtualTryOn/virtualTryOnService.js';
 
 const router = express.Router();
