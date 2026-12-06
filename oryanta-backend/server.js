@@ -1,31 +1,38 @@
-import 'dotenv/config';   // ← SABSE PEHLE, aur dotenv.config() ki zaroorat nahi
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+
+dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) });
 
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { connectDB } from './config/db.js';
-import authRoutes from './routes/auth.js';
-import productRoutes from './routes/product.js';
+import { connectDB } from './src/config/db.js';
+import { UPLOADS_DIRECTORY } from './src/config/uploads.js';
+import authRoutes from './src/routes/auth.js';
+import productRoutes from './src/routes/product.js';
+import virtualTryOnRoutes from './src/routes/virtualTryOn.js';
+import aiStylistRoutes from './src/routes/aiStylist.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const SERVER_URL = (process.env.SERVER_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 
-// CORS
 app.use(
   cors({
-    origin: process.env.CLIENT_URL, // frntend url from .env
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
     credentials: true,
   })
 );
 
-// Body Parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use('/uploads', express.static(UPLOADS_DIRECTORY));
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/virtual-try-on', virtualTryOnRoutes);
+app.use('/api/ai-stylist', aiStylistRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({
@@ -34,7 +41,6 @@ app.get('/', (req, res) => {
   });
 });
 
-// 404 Handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -42,16 +48,15 @@ app.use((req, res) => {
   });
 });
 
-// Global Error Handler
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);
-  res.status(err.status || 500).json({
+  const status = err.status || (err.name === 'ValidationError' || err.name === 'CastError' || err.name === 'MulterError' ? 400 : 500);
+  res.status(status).json({
     success: false,
-    message: err.message || 'Internal Server Error',
+    message: status === 500 ? 'Internal Server Error' : err.message,
   });
 });
 
-// Start Server
 const startServer = async () => {
   try {
     const requiredEnv = ['MONGO_URI', 'JWT_SECRET'];
@@ -65,7 +70,7 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log(`🚀 Server running on ${SERVER_URL}`);
       console.log(`📦 Mode: ${process.env.NODE_ENV || 'development'}`);
       console.log(`🌐 CORS allowed: ${process.env.CLIENT_URL || 'http://localhost:5173'}`);
     });

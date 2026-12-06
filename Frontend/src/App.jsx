@@ -20,6 +20,7 @@ const FashionProfile = lazy(() => import('./components/Home/Pages/fashionProfile
 const Cart = lazy(() => import('./components/Home/Pages/Cart.jsx'));
 const ProductDetails = lazy(() => import('./components/Home/Pages/productDetail.jsx'));
 const Checkout = lazy(() => import('./components/Home/Pages/checkout.jsx'));
+const AIStylist = lazy(() => import('./components/Home/Pages/aiStylist.jsx'));
 
 
 function PageLoader() {
@@ -53,6 +54,7 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path='/checkout' element={<Checkout />} />
           <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/ai-stylist" element={<AIStylist />} />
         </Routes>
       </Suspense>
     </div>
