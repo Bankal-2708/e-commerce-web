@@ -12,6 +12,18 @@ const apiCall = (url, options = {}) =>
 
 const CATEGORIES = ['All', 'Men', 'Women', 'Kids', 'Unisex', 'Accessories'];
 
+ const getImageUrl = (imageUrl) => {
+  if (!imageUrl) return '/placeholder.png';
+  // Agar database me pehle se galti se localhost chipka hua hai
+  if (imageUrl.includes('http://localhost:5000https://')) {
+    return imageUrl.replace('http://localhost:5000', '');
+  }
+  if (imageUrl.startsWith('/uploads/')) {
+    return '/placeholder.png'; // Purani local images ka backup
+  }
+  return imageUrl;
+};
+
 function ShopList() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -87,14 +99,12 @@ function ShopList() {
       return 0;
     });
 
-  // har category me kitne products h
-  const countFor = (cat) =>
+   const countFor = (cat) =>
     cat === 'All'
       ? (products || []).length
       : (products || []).filter((p) => p?.category === cat).length;
 
-  // card pe button click pe card ka navigation rok do
-  const handleAdd = (e, product) => {
+   const handleAdd = (e, product) => {
     e.stopPropagation();
     addToCart(product, 1);
   };
@@ -111,8 +121,7 @@ function ShopList() {
   const handleCategoryClick = (cat) => {
     setCategory(cat);
 
-    // URL me bhi update karo
-    const params = new URLSearchParams(searchParams);
+     const params = new URLSearchParams(searchParams);
     if (cat === 'All') {
       params.delete('category');
     } else {
@@ -265,7 +274,7 @@ function ShopList() {
                   {/* product image + badges */}
                   <div className="relative overflow-hidden bg-gray-100">
                     <img
-                      src={p.images?.[0] || '/placeholder.png'}
+                      src={getImageUrl(p.images?.[0])} // ✅ Yahan Fix laga diya hai
                       alt={p.name || 'product'}
                       className="w-full h-52 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => (e.target.src = '/placeholder.png')}

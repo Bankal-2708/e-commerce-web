@@ -6,6 +6,18 @@ import {
 } from 'lucide-react';
 import { useCart } from '../../ContextAPI/CartContext/useCart';
 
+// 🛠️ NAYA FUNCTION: Image URL ko theek karne ke liye
+const getImageUrl = (imageUrl) => {
+  if (!imageUrl) return '/placeholder.png';
+  if (imageUrl.includes('http://localhost:5000https://')) {
+    return imageUrl.replace('http://localhost:5000', '');
+  }
+  if (imageUrl.startsWith('/uploads/')) {
+    return '/placeholder.png'; 
+  }
+  return imageUrl;
+};
+
 // 🔥 Sub-component banaya taaki main Cart component saaf rahe
 const CartItem = ({ item, navigate, decreaseQty, increaseQty, removeFromCart }) => {
   const itemTotal = item.price * item.quantity;
@@ -17,7 +29,7 @@ const CartItem = ({ item, navigate, decreaseQty, increaseQty, removeFromCart }) 
       {/* Image */}
       <div onClick={() => navigate(`/product/${item._id}`)} className="shrink-0 cursor-pointer">
         <img
-          src={item.images?.[0] || '/placeholder.png'}
+          src={getImageUrl(item.images?.[0])} // ✅ Yahan fix laga diya hai
           alt={item.name}
           className="w-24 h-24 object-cover rounded-xl bg-gray-100"
           onError={(e) => (e.target.src = '/placeholder.png')}

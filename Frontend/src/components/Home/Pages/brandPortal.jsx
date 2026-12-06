@@ -8,6 +8,20 @@ const API = '/api';
 const apiCall = (url, options = {}) =>
   fetch(`${API}${url}`, { credentials: 'include', ...options }).then((res) => res.json());
 
+// 🛠️ NAYA FUNCTION: Purane localhost wale URL ko theek karne ke liye
+const getImageUrl = (imageUrl) => {
+  if (!imageUrl) return '/placeholder.png';
+  // Agar database mein galti se http://localhost:5000https://... save ho gaya hai
+  if (imageUrl.includes('http://localhost:5000https://')) {
+    return imageUrl.replace('http://localhost:5000', '');
+  }
+  // Agar koi local path save ho gaya hai (jo Cloudinary ke baad nahi hona chahiye)
+  if (imageUrl.startsWith('/uploads/')) {
+    return '/placeholder.png'; 
+  }
+  return imageUrl; // Sahi Cloudinary URL return karega
+};
+
 function BrandPortal() {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
@@ -110,9 +124,9 @@ function BrandPortal() {
               return (
                 <div key={p._id} className="bg-white rounded-2xl p-4 border border-gray-100 flex flex-col sm:flex-row gap-4 items-start sm:items-center hover:shadow-sm transition">
                   
-                  {/* Image */}
+                  {/* ✅ IMAGE FIX YAHAN LAGA HAI */}
                   <img
-                    src={p.images?.[0] || '/placeholder.png'}
+                    src={getImageUrl(p.images?.[0])}
                     alt={p.name}
                     className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-xl bg-gray-100 shrink-0"
                     onError={(e) => (e.target.src = '/placeholder.png')}
