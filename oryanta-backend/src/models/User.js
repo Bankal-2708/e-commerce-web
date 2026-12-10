@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters long'],
-      select: false,
+      select: false, // Hides password from normal queries by default
     },
     userRole: {
       type: String,
@@ -32,11 +32,10 @@ const userSchema = new mongoose.Schema(
       },
       default: 'customer',
     },
-    // 🔥 Naya Field: UPI ID for receiving payments
     upiId: {
       type: String,
       default: null,
-      trim: true,
+      trim: true, // Used for seller payouts
     },
   },
   {
@@ -44,16 +43,20 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+// Hash password before saving to the database
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
+  
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
+// Helper method to compare passwords during login
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
 
+// Ensure password is never sent back in API responses
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;

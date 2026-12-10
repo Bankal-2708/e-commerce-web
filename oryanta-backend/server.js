@@ -1,10 +1,18 @@
-import 'dotenv/config'; // ← SABSE PEHLE
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '.env') });
+
+
 
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
-import { connectDB } from './src/config/db.js'; 
+import { connectDB } from './src/config/db.js';
 import authRoutes from './src/routes/auth.js';
 import productRoutes from './src/routes/product.js';
 import virtualTryOnRoutes from './src/routes/virtualTryOn.js';
@@ -22,11 +30,11 @@ app.use(
 );
 
 // Body Parsers
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cookieParser());
 
-// ✅ ROUTES
+//  ROUTES
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/virtual-tryon', virtualTryOnRoutes);
@@ -60,13 +68,18 @@ app.use((err, req, res, next) => {
 // Start Server
 const startServer = async () => {
   try {
-    const requiredEnv = ['MONGO_URI', 'JWT_SECRET'];
+    // EMAIL VARIABLES BHI YAHAN ADD KAR DIYE HAIN CHECK KARNE KE LIYE
+    const requiredEnv = ['MONGO_URI', 'JWT_SECRET', 'EMAIL_USER', 'EMAIL_PASS'];
     const missing = requiredEnv.filter((key) => !process.env[key]);
 
     if (missing.length > 0) {
-      console.error(`Missing required env vars: ${missing.join(', ')}`);
+      console.error(`❌ Missing required env vars: ${missing.join(', ')}`);
       process.exit(1);
     }
+
+    //  DEBUGGING KE LIYE: Check karein ki email load hua ya nahi
+    console.log(`📧 Email User loaded: ${process.env.EMAIL_USER ? "YES" : "NO"}`);
+    console.log(`🔑 Email Pass loaded: ${process.env.EMAIL_PASS ? "YES" : "NO"}`);
 
     await connectDB();
 

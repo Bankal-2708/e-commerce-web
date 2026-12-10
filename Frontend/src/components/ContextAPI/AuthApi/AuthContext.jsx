@@ -10,6 +10,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Check if user is already logged in on initial load
   useEffect(() => {
     let isMounted = true;
 
@@ -43,6 +44,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Standard login function
   const login = async (email, password) => {
     setLoading(true);
     setError(null);
@@ -72,45 +74,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  /**
-   * Register — ab simple JSON bhej rahe hain kyunki QR image nahi,
-   * direct Seller ki UPI ID (text) aa rahi hai.
-   */
-  const register = async ({ fullName, email, password, userRole: role, upiId }) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ 
-          fullName, 
-          email, 
-          password, 
-          userRole: role, 
-          upiId  // 👈 UPI ID yahan bhej rahe hain
-        }), 
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Registration failed');
-      }
-
-      setUser(data.user);
-      setUserRole(data.user.userRole || 'customer');
-      return { success: true, user: data.user };
-    } catch (err) {
-      setError(err.message);
-      return { success: false, error: err.message };
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Logout function to clear session
   const logout = async () => {
     setLoading(true);
 
@@ -140,7 +104,6 @@ export function AuthProvider({ children }) {
         error,
         setError,
         login,
-        register,
         logout,
       }}
     >

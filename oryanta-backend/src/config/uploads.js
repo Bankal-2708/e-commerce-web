@@ -42,14 +42,21 @@ export const upload = multer({
   },
 });
 
-// Cloudinary par image upload karne ka helper function
+// ✅ UPDATE YAHAN HAI: Timeout add kar diya gaya hai
 const uploadToCloudinary = (buffer, folder = 'oryanta_products') => {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder },
+      { 
+        folder,
+        timeout: 120000 // 120 seconds (2 minutes) ka timeout set kiya
+      },
       (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
+        if (error) {
+          console.error("Cloudinary stream error:", error);
+          reject(error);
+        } else {
+          resolve(result);
+        }
       }
     );
     stream.end(buffer);
@@ -69,27 +76,25 @@ export const saveProductImages = async (files = []) => {
       }
       
       // Memory buffer ko Cloudinary par upload karein
+      console.log(`Uploading ${file.originalname} to Cloudinary...`); // Debugging ke liye
       const result = await uploadToCloudinary(file.buffer);
       
       savedFiles.push({
-        public_id: result.public_id, // Delete karne ke kaam aayega
-        urlPath: result.secure_url,  // Yeh URL database mein save hoga
+        public_id: result.public_id,
+        urlPath: result.secure_url,  
       });
     }
     return savedFiles;
   } catch (error) {
-    // Agar upload fail ho jaye, toh jo upload ho chuki hain unhe delete karne ki koshish karein
-    console.error("Cloudinary upload failed:", error);
+    console.error("Cloudinary upload failed:", error.message);
     throw error;
   }
 };
 
 // Cloudinary se image delete karne ka function
 export const deleteProductImages = async (imageUrls = []) => {
-  // Cloudinary URL se public_id nikalne ka logic
   const publicIds = imageUrls.map(url => {
     if (typeof url !== 'string') return null;
-    // Example URL: https://res.cloudinary.com/cloud_name/image/upload/v1234567/oryanta_products/filename.jpg
     const match = url.match(/\/v\d+\/(.+)\.\w+$/);
     return match ? match[1] : null;
   }).filter(Boolean);

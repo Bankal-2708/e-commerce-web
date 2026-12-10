@@ -13,6 +13,33 @@ export function CartProvider({ children }) {
     }
   });
 
+  // ✅ NAYA: Har baar page load hone par backend se latest stock fetch karein
+  useEffect(() => {
+    const syncCartStock = async () => {
+      if (cart.length === 0) return;
+      try {
+        const res = await fetch('/api/products');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.products)) {
+          setCart((prevCart) =>
+            prevCart.map((item) => {
+              const latestProduct = data.products.find((p) => p._id === item._id);
+              if (latestProduct) {
+                return { ...item, stock: latestProduct.stock }; // Stock update kar do
+              }
+              return item;
+            }).filter(item => item !== null) // Agar product delete ho gaya ho toh hata dein
+          );
+        }
+      } catch (error) {
+        console.error("Failed to sync cart stock", error);
+      }
+    };
+    
+    syncCartStock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Sirf first load par chalega
+
   useEffect(() => {
     try {
       localStorage.setItem('cart', JSON.stringify(cart));
@@ -21,7 +48,6 @@ export function CartProvider({ children }) {
     }
   }, [cart]);
 
-  // 🛒 Add to cart
   const addToCart = (product, quantity = 1) => {
     const stock = Number(product?.stock);
     const amount = Number(quantity);
@@ -39,12 +65,10 @@ export function CartProvider({ children }) {
     });
   };
 
-  // 🗑️ Remove
   const removeFromCart = (id) => {
     setCart((prev) => prev.filter((item) => item._id !== id));
   };
 
-  // 🔢 Set exact quantity (base function)
   const updateQuantity = (id, quantity) => {
     if (!Number.isInteger(Number(quantity)) || Number(quantity) < 1) return;
     setCart((prev) =>
@@ -52,28 +76,20 @@ export function CartProvider({ children }) {
     );
   };
 
-  // ============================================================
-  // 👇 NAYE COMMON FUNCTIONS — har component me use kar sakte ho
-  // ============================================================
-
-  // ➕ Increase by 1 (stock limit check ke saath)
   const increaseQty = (id) => {
     setCart((prev) =>
       prev.map((item) => {
         if (item._id !== id) return item;
-        // stock limit
         if (item.quantity >= Number(item.stock)) return item;
         return { ...item, quantity: item.quantity + 1 };
       })
     );
   };
 
-  // ➖ Decrease by 1 (agar 1 pe hai toh remove)
   const decreaseQty = (id) => {
     setCart((prev) => {
       const item = prev.find((i) => i._id === id);
       if (!item) return prev;
-      // 1 pe − karo → poora hata do
       if (item.quantity <= 1) {
         return prev.filter((i) => i._id !== id);
       }
@@ -83,16 +99,10 @@ export function CartProvider({ children }) {
     });
   };
 
-  // 🔍 Kya cart me hai? (helper)
   const isInCart = (id) => cart.some((item) => item._id === id);
-
-  // 🔢 Kisi product ki quantity
   const getQty = (id) => cart.find((item) => item._id === id)?.quantity || 0;
-
-  // 🧹 Clear cart
   const clearCart = () => setCart([]);
 
-  // 💰 Totals
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
