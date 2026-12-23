@@ -2,10 +2,11 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, ShoppingCart, ArrowLeft, User, LogOut, 
-  Shirt, Store, Package, X, Loader,
+  Shirt, Store, Package, X, Loader, Heart,
 } from 'lucide-react';
 import { useCart } from '../../ContextAPI/CartContext/useCart';
 import { useAuth } from '../../ContextAPI/AuthApi/authUse';
+import { useWishlist } from '../../ContextAPI/WishlistContext/useWishlist';
 
 const API = '/api';
 
@@ -27,6 +28,7 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { totalItems } = useCart();
+  const { count: wishlistCount } = useWishlist();
   const { user, userRole, logout } = useAuth();
 
   const [search, setSearch] = useState('');
@@ -204,6 +206,11 @@ function Navbar() {
                 <Search className="w-5 h-5 text-gray-700" />
               </button>
 
+              <button onClick={() => navigate('/wishlist')} className="relative rounded-xl border border-gray-300 bg-white p-2.5 transition hover:border-gray-400 hover:bg-gray-50" title="Wishlist" aria-label="Wishlist">
+                <Heart className={`h-5 w-5 ${wishlistCount ? 'fill-rose-600 text-rose-600' : 'text-gray-700'}`} />
+                {wishlistCount > 0 && <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-rose-600 px-1 text-[10px] font-bold text-white">{wishlistCount > 99 ? '99+' : wishlistCount}</span>}
+              </button>
+
               <button onClick={() => navigate('/cart')} className="relative p-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 transition cursor-pointer" title="Cart">
                 <ShoppingCart className="w-5 h-5 text-gray-700" />
                 {totalItems > 0 && (
@@ -237,6 +244,9 @@ function Navbar() {
                       <button onClick={() => { navigate('/wardrobe'); setShowUserMenu(false); }} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition cursor-pointer text-left">
                         <Shirt size={16} className="text-gray-600" /><span className="text-sm text-gray-800">My Wardrobe</span>
                       </button>
+                      {userRole === 'customer' && <button onClick={() => { navigate('/wishlist'); setShowUserMenu(false); }} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition cursor-pointer text-left">
+                        <Heart size={16} className="text-rose-600" /><span className="flex-1 text-sm text-gray-800">Wishlist</span>{wishlistCount > 0 && <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">{wishlistCount}</span>}
+                      </button>}
                       <button onClick={() => { navigate('/shopList'); setShowUserMenu(false); }} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition cursor-pointer text-left">
                         <Package size={16} className="text-gray-600" /><span className="text-sm text-gray-800">Orders</span>
                       </button>

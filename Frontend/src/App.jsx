@@ -21,6 +21,7 @@ const Cart = lazy(() => import('./components/Home/Pages/Cart.jsx'));
 const ProductDetails = lazy(() => import('./components/Home/Pages/productDetail.jsx'));
 const Checkout = lazy(() => import('./components/Home/Pages/checkout.jsx'));
 const AIStylist = lazy(() => import('./components/Home/Pages/aiStylist.jsx'));
+const Wishlist = lazy(() => import('./components/Home/Pages/wishlist.jsx'));
 
 
 function PageLoader() {
@@ -55,6 +56,7 @@ function App() {
           <Route path='/checkout' element={<Checkout />} />
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/ai-stylist" element={<AIStylist />} />
+          <Route path="/wishlist" element={<Wishlist />} />
         </Routes>
       </Suspense>
     </div>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Package, ChevronDown, Plus, Minus } from 'lucide-react';
+import { Package, ChevronDown, Plus, Minus, Heart } from 'lucide-react';
 import { useCart } from '../../ContextAPI/CartContext/useCart';
+import { useWishlist } from '../../ContextAPI/WishlistContext/useWishlist';
 import Navbar from './navbar';
 
 const API = '/api';
@@ -28,6 +29,7 @@ function ShopList() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { addToCart, increaseQty, decreaseQty, getQty } = useCart();
+  const { isWishlisted, toggleWishlist, loadingIds } = useWishlist();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -284,8 +286,17 @@ function ShopList() {
                         {Math.round((p.discountPrice / originalPrice) * 100)}% OFF
                       </span>
                     )}
+                    <button
+                      type="button"
+                      onClick={(event) => { event.stopPropagation(); toggleWishlist(p); }}
+                      disabled={loadingIds.has(String(p._id))}
+                      aria-label={isWishlisted(p._id) ? 'Remove from wishlist' : 'Add to wishlist'}
+                      className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-rose-600 shadow hover:bg-white disabled:opacity-50"
+                    >
+                      <Heart size={18} className={isWishlisted(p._id) ? 'fill-current' : ''} />
+                    </button>
                     {p.stock === 0 && (
-                      <span className="absolute top-2 right-2 bg-gray-900 text-white text-xs font-semibold px-2 py-1 rounded-lg">
+                      <span className="absolute right-2 top-12 bg-gray-900 text-white text-xs font-semibold px-2 py-1 rounded-lg">
                         Out of stock
                       </span>
                     )}

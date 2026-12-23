@@ -1,22 +1,24 @@
-# Oryanta
+﻿# Oryanta
 
-Oryanta is a fashion commerce application with customer and seller accounts. The repository contains a React/Vite frontend and an Express/MongoDB API.
+Oryanta is a fashion commerce app with customer and seller accounts. The repository contains a React/Vite frontend and an Express/MongoDB API.
 
-## Current functionality
+## Features
 
-- Customer and seller registration, login, logout, and current-user lookup. Passwords are hashed, and protected API routes accept the HTTP-only JWT cookie or a Bearer token.
-- Product browsing, details, category/name filtering, and sorting.
-- Seller product create, read, update, activate/deactivate, and delete operations with local product image uploads.
-- Browser-local shopping cart with stock-limited quantity controls. No order, payment, or checkout API is implemented.
-- Virtual Try-On UI and a customer-only Gemini provider integration scaffold. Gemini image generation is paid-tier only, so generation is disabled by default and the UI shows the backend's billing-required error instead of a fake result.
-- Wardrobe, try-on-adjacent styling tools, planner, and fashion profile pages are not all complete. The `/wardrobe`, `/planner`, and `/fashionProfile` screens remain placeholders. AI Stylist, wishlist, and FashBot routes are not registered.
+- Email OTP registration, login, logout, current-user lookup, and email OTP password reset.
+- Product catalogue and details, plus seller product management (create, edit, activate/deactivate, and delete).
+- Product image uploads through Cloudinary. Uploads accept up to six JPG, JPEG, PNG, or WEBP images, with a 5 MB limit per file.
+- Browser-local cart and checkout screens. Cart data is stored in `localStorage`; there is no order or payment API yet.
+- Customer wishlist with guest browser storage, account sync after login, and server persistence for signed-in customers.
+- Customer AI Stylist flow that gathers preferences, generates outfit directions with Gemini text, and matches items against active catalogue products.
+- Customer Virtual Try-On integration. Image generation is disabled by default because it uses a paid Gemini image model.
+- Onboarding, profile, wardrobe, planner, fashion profile, and seller portal screens. Some screens are still works in progress.
 
-## Technology
+## Stack
 
-- Frontend: React 19, Vite 6, React Router 7, Tailwind CSS 4, Framer Motion, Lucide React.
-- Backend: Node.js ES modules, Express 5, MongoDB/Mongoose, JWT, bcryptjs, Multer, local filesystem image storage, and Google's official `@google/genai` SDK.
+- Frontend: React 19, Vite 6, React Router, Tailwind CSS 4, Framer Motion, Lucide React.
+- Backend: Node.js ES modules, Express 5, MongoDB/Mongoose, JWT, bcryptjs, Multer, Cloudinary, Nodemailer, and Google's `@google/genai` SDK.
 
-## Repository layout
+## Project layout
 
 ```text
 .
@@ -26,44 +28,24 @@ Oryanta is a fashion commerce application with customer and seller accounts. The
 │   ├── package.json
 │   ├── vite.config.js
 │   └── src/
-│       ├── App.jsx                          # Frontend route declarations
-│       ├── main.jsx                         # React startup and providers
-│       └── components/
-│           ├── auth/                        # Sign in and registration
-│           ├── ContextAPI/                  # Auth and local cart state
-│           └── Home/
-│               ├── Home.jsx                 # Customer/seller dashboard
-│               └── Pages/                   # Shop, product, seller, and try-on screens
+│       ├── App.jsx                 # Frontend routes
+│       ├── main.jsx                # React entry point and providers
+│       └── components/             # Auth, onboarding, shop, seller, and account screens
 └── oryanta-backend/
-    ├── .env.example
-    ├── .gitignore                            # Ignores local uploads and environment files
     ├── package.json
-    ├── server.js                             # Express app, static uploads, API mounts
-    ├── uploads/products/                     # Local product images (Git ignored)
+    ├── server.js                   # Express app and API mounts
     └── src/
-        ├── config/
-        │   ├── db.js
-        │   ├── uploads.js                    # Product image validation and local file helpers
-        │   ├── virtualTryOnUpload.js         # Temporary customer photo validation
-        │   └── gemini.js                     # Gemini config and paid-generation guard
-        ├── middleware/
-        │   ├── auth.js
-        │   └── seller.js
-        ├── models/
-        │   ├── User.js
-        │   └── Product.js
-        ├── routes/
-        │   ├── auth.js                       # Auth endpoints and handlers
-        │   ├── product.js                    # Product endpoints and handlers
-        │   └── virtualTryOn.js               # Customer-only generation endpoint
-        └── services/virtualTryOn/
-            ├── virtualTryOnService.js        # Provider-independent orchestration
-            └── geminiProvider.js             # Gemini-specific request/response adapter
+        ├── config/                 # Database, uploads, and Gemini setup
+        ├── middleware/             # Authentication and seller access
+        ├── models/                 # User, product, and OTP models
+        ├── routes/                 # Auth, products, wishlist, AI Stylist, and Virtual Try-On
+        ├── services/virtualTryOn/  # Try-On orchestration and Gemini adapter
+        └── utils/                  # Email delivery
 ```
 
-## Setup
+## Getting started
 
-Requirements: Node.js, npm, and a reachable MongoDB instance. Open two terminals from the repository root.
+Requirements: Node.js, npm, MongoDB, and accounts/credentials for email and Cloudinary. Start the backend and frontend in separate terminals from the repository root.
 
 ### Backend
 
@@ -74,22 +56,27 @@ npm install
 npm run dev
 ```
 
-Configure `oryanta-backend/.env`:
+Set these values in `oryanta-backend/.env`:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `PORT` | No | API port; defaults to `5000` |
 | `MONGO_URI` | Yes | MongoDB connection string |
-| `JWT_SECRET` | Yes | Private signing secret for authentication tokens |
+| `JWT_SECRET` | Yes | Secret used to sign authentication tokens |
+| `EMAIL_USER` | Yes | Email account used to send verification and reset codes |
+| `EMAIL_PASS` | Yes | Email account/app password |
 | `CLIENT_URL` | No | Allowed frontend origin; defaults to `http://localhost:5173` |
-| `SERVER_URL` | No | Public API base URL used for stored product image URLs |
-| `NODE_ENV` | No | Use `production` for production cookie settings |
-| `AI_PROVIDER` | No | Provider adapter; currently `gemini` |
-| `GEMINI_API_KEY` | Only for paid generation | Backend-only key created in [Google AI Studio](https://aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | No | Defaults to `gemini-3.1-flash-image` |
-| `GEMINI_ALLOW_PAID_IMAGE_GENERATION` | No | Defaults to `false`; must be explicitly set to `true` before the backend will make a paid image request |
+| `NODE_ENV` | No | Set to `production` for production cookie settings |
+| `CLOUDINARY_CLOUD_NAME` | Yes for product image uploads | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Yes for product image uploads | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Yes for product image uploads | Cloudinary API secret |
+| `GEMINI_API_KEY` | Yes for AI Stylist; also used for Try-On | Backend-only Google AI key |
+| `GEMINI_TEXT_MODEL` | No | AI Stylist text model; defaults to `gemini-3.5-flash-lite` |
+| `AI_PROVIDER` | No | Try-On provider; currently `gemini` |
+| `GEMINI_MODEL` | No | Try-On image model; defaults to `gemini-3.1-flash-image` |
+| `GEMINI_ALLOW_PAID_IMAGE_GENERATION` | No | Defaults to disabled; set to `true` to allow paid Try-On generation |
 
-Do not put the Gemini key in frontend variables or commit it. The actual `.env` file is ignored by Git.
+Keep credentials in the backend `.env` file. Do not add them to frontend variables or commit them.
 
 ### Frontend
 
@@ -99,22 +86,20 @@ npm install
 npm run dev
 ```
 
-Vite normally serves the frontend at `http://localhost:5173` and proxies `/api` to `http://localhost:5000`. Set `VITE_API_PROXY` in the frontend environment if the backend uses another address. Other scripts are `npm run build`, `npm run preview`, and `npm run lint`.
+Vite serves the frontend at `http://localhost:5173` and proxies `/api` to `http://localhost:5000`. Set `VITE_API_PROXY` in the frontend environment to change the backend target. Available scripts include `npm run build`, `npm run preview`, and `npm run lint`.
 
-## Product image uploads
+## API overview
 
-Seller product images are written to `oryanta-backend/uploads/products/`, limited to six files per request and 5 MB per file, with JPG/JPEG/PNG/WEBP extension, MIME, and content-signature validation. Express serves them under `/uploads/products/<filename>`. Product documents store absolute image URLs built from `SERVER_URL`.
-
-## Backend API
-
-All endpoints return JSON. Protected endpoints accept the `token` cookie or `Authorization: Bearer <token>`.
+Protected API routes accept the HTTP-only `token` cookie. The backend also supports a Bearer token through its auth middleware.
 
 ### Authentication — `/api/auth`
 
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/register` | Public | Register a customer or seller |
-| `POST` | `/signup` | Public | Registration alias |
+| `POST` | `/send-otp` | Public | Send registration verification code |
+| `POST` | `/verify-otp` | Public | Verify code and create account |
+| `POST` | `/forgot-password` | Public | Send password reset code |
+| `POST` | `/reset-password` | Public | Verify code and change password |
 | `POST` | `/login` | Public | Log in |
 | `POST` | `/logout` | Public | Clear auth cookie |
 | `GET` | `/me` | Authenticated | Get current user |
@@ -128,27 +113,33 @@ All endpoints return JSON. Protected endpoints accept the `token` cookie or `Aut
 | `POST` | `/` | Seller | Create product; multipart image field is `images` |
 | `GET` | `/seller/me` | Seller | List own products |
 | `PUT` | `/:id` | Seller, owner | Update product and optionally replace images |
-| `DELETE` | `/:id` | Seller, owner | Delete product and local images |
+| `DELETE` | `/:id` | Seller, owner | Delete product and its Cloudinary images |
 
-### Virtual Try-On — `/api/virtual-try-on`
+### Wishlist — `/api/wishlist`
 
-| Method | Endpoint | Access | Request |
+Customer-only endpoints. Wishlist items are saved in MongoDB for signed-in customers; guests keep product IDs in `localStorage` and merge them after login.
+
+| Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
-| `POST` | `/generate` | Authenticated customer | Multipart `personImage`, `productId`, and optional `productImageIndex` |
+| `GET` | `/` | Customer | Get wishlist items, including unavailable-product flags |
+| `POST` | `/toggle` | Customer | Add or remove a product by `productId` |
+| `POST` | `/items` | Customer | Add a product if it is not already saved |
+| `DELETE` | `/items/:productId` | Customer | Remove a product |
+| `POST` | `/sync` | Customer | Merge guest `productIds` into the account wishlist |
 
-On success, the API returns `imageDataUrl` only after receiving and validating a real generated image. A 402 `PAID_IMAGE_GENERATION_DISABLED` response is expected by default. The paid-generation guard runs before Multer processes the uploaded photograph and before any request is sent to Google. Missing keys, unsupported models, quota/rate-limit errors, timeouts, provider failures, missing products, inactive products, and invalid images return structured error responses.
+### AI Stylist — `/api/ai-stylist`
 
-Customer photos are processed in request memory and cleared after the request; Oryanta does not persist them. When paid generation is explicitly enabled, the person photo and selected local product image are sent to Google for processing. The generated image is returned to the browser and is not stored by Oryanta.
+Customer-only endpoints: `POST /start`, `/answer`, `/edit`, `/style-options`, and `/select-style`. The stylist uses Gemini text generation and in-memory sessions that expire after one hour. The Gemini key is required for AI-generated style options.
 
-## Gemini model and free-tier status
+### Virtual Try-On — `/api/virtual-tryon`
 
-The implementation uses Google's supported `gemini-3.1-flash-image` model through `@google/genai`'s Interactions API. Google's official [image generation documentation](https://ai.google.dev/gemini-api/docs/image-generation) documents image inputs and generated image outputs. Google's [pricing documentation](https://ai.google.dev/gemini-api/docs/pricing) currently lists no Free Tier input or output for this image model. Standard 1K image output is listed at **$0.067 per image**, plus input tokens. Image model quotas depend on the Google API project and can change; check the project's rate limits before using a paid key.
+`POST /generate` accepts multipart fields `personImage`, `productId`, and optional `productImageIndex`. It is customer-only and returns a generated image data URL when successful. Paid image generation is disabled by default; the backend returns a billing-required response until `GEMINI_ALLOW_PAID_IMAGE_GENERATION=true` and a valid Gemini key are configured. Customer photos are processed in request memory and are not persisted by Oryanta.
 
-An API key alone does not enable generation. The backend requires both `GEMINI_API_KEY` and an explicit `GEMINI_ALLOW_PAID_IMAGE_GENERATION=true` setting. This repository leaves that flag false and does not make paid API calls by default. No open-source provider or AI Stylist is included in this phase.
+## Persistence
 
-## Persistence notes
-
-- MongoDB stores user and product records; password hashes are excluded from normal queries and JSON output.
-- Cart state lives in the current browser's `localStorage`, not MongoDB.
-- Product images are local files; personal try-on photographs and generated previews are not persisted by the backend.
-- Frontend routes are declared in `Frontend/src/App.jsx`; API route modules are mounted by `oryanta-backend/server.js`.
+- MongoDB stores user, product, and OTP records. Passwords are hashed.
+- Cart state is kept in the browser's `localStorage`.
+- Guest wishlist IDs are kept in `localStorage` under `oryanta_wishlist_guest`; signed-in customer wishlists are stored in MongoDB.
+- Product images are stored by Cloudinary; deleting or replacing product images removes the old Cloudinary assets.
+- AI Stylist session state is held in backend memory and expires after one hour.
+- Virtual Try-On photos and generated previews are not persisted by the backend.

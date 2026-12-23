@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../../ContextAPI/CartContext/useCart';
 import Navbar from './navbar';
+import { useWishlist } from '../../ContextAPI/WishlistContext/useWishlist';
 
 const API = '/api';
 
@@ -30,6 +31,7 @@ function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart, increaseQty, decreaseQty, getQty } = useCart();
+  const { isWishlisted, toggleWishlist, loadingIds } = useWishlist();
 
   const [product, setProduct] = useState(null);
   const [allProducts, setAllProducts] = useState([]);
@@ -261,8 +263,8 @@ function ProductDetail() {
 
                 {/* floating wishlist + share */}
                 <div className="absolute top-4 right-4 flex flex-col gap-2 z-10">
-                  <button className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition cursor-pointer">
-                    <Heart size={18} className="text-gray-700" />
+                  <button onClick={() => toggleWishlist(product, { selectedSize })} disabled={loadingIds.has(String(product._id))} aria-label={isWishlisted(product._id) ? 'Remove from wishlist' : 'Add to wishlist'} className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition cursor-pointer disabled:opacity-50">
+                    <Heart size={18} className={isWishlisted(product._id) ? 'fill-rose-600 text-rose-600' : 'text-gray-700'} />
                   </button>
                   <button className="w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition cursor-pointer">
                     <Share2 size={18} className="text-gray-700" />

@@ -17,6 +17,7 @@ import authRoutes from './src/routes/auth.js';
 import productRoutes from './src/routes/product.js';
 import virtualTryOnRoutes from './src/routes/virtualTryOn.js';
 import aiStylistRoutes from './src/routes/aiStylist.js';
+import wishlistRoutes from './src/routes/wishlist.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,6 +40,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/virtual-tryon', virtualTryOnRoutes);
 app.use('/api/ai-stylist', aiStylistRoutes);
+app.use('/api/wishlist', wishlistRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({
