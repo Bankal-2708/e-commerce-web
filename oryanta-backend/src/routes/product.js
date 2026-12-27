@@ -37,9 +37,10 @@ router.get('/', async (req, res) => {
 router.post('/', ...sellerAuth, imageUpload, async (req, res) => {
   let savedFiles = [];
   try {
-    const { name, description, price, discountPrice, category, sizes, tags, stock } = req.body;
+    const { name, description, price, discountPrice, category, sizes, colors, tags, stock } = req.body;
     const parsedSizes = parseList(sizes);
     const parsedTags = parseList(tags);
+    const parsedColors = parseList(colors);
 
     if (!name?.trim() || !description?.trim()) return badRequest(res, 'Name and description are required');
     if (price === undefined || price === '' || !Number.isFinite(Number(price)) || Number(price) < 0) {
@@ -64,6 +65,7 @@ router.post('/', ...sellerAuth, imageUpload, async (req, res) => {
       discountPrice: Number(discountPrice) || 0,
       category,
       sizes: parsedSizes,
+      colors: parsedColors,
       tags: parsedTags,
       stock: stock === undefined || stock === '' ? 1 : Number(stock),
       images: imageUrls(savedFiles),
@@ -119,7 +121,7 @@ router.put('/:id', ...sellerAuth, imageUpload, async (req, res) => {
       return res.status(403).json({ success: false, message: 'Not authorized to edit this product' });
     }
 
-    const { name, description, price, discountPrice, category, sizes, tags, stock, isActive } = req.body;
+    const { name, description, price, discountPrice, category, sizes, colors, tags, stock, isActive } = req.body;
     const updateData = {};
     if (name !== undefined) updateData.name = name;
     if (description !== undefined) updateData.description = description;
@@ -132,6 +134,7 @@ router.put('/:id', ...sellerAuth, imageUpload, async (req, res) => {
       updateData.isActive = isActive === true || isActive === 'true';
     }
     if (sizes !== undefined) updateData.sizes = parseList(sizes);
+    if (colors !== undefined) updateData.colors = parseList(colors);
     if (tags !== undefined) {
       updateData.tags = parseList(tags);
       if (updateData.tags.length > 10) return badRequest(res, 'A maximum of 10 tags is allowed');
@@ -178,3 +181,4 @@ router.delete('/:id', ...sellerAuth, async (req, res) => {
 });
 
 export default router;
+

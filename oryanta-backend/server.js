@@ -18,6 +18,8 @@ import productRoutes from './src/routes/product.js';
 import virtualTryOnRoutes from './src/routes/virtualTryOn.js';
 import aiStylistRoutes from './src/routes/aiStylist.js';
 import wishlistRoutes from './src/routes/wishlist.js';
+import adminUsersRoutes from './src/routes/adminUsers.js';
+import adminSellersRoutes from './src/routes/adminSellers.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -41,6 +43,8 @@ app.use('/api/products', productRoutes);
 app.use('/api/virtual-tryon', virtualTryOnRoutes);
 app.use('/api/ai-stylist', aiStylistRoutes);
 app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/admin/users', adminUsersRoutes);
+app.use('/api/admin/sellers', adminSellersRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({
@@ -99,3 +103,5 @@ const startServer = async () => {
 startServer();
 
 export default app;
+
+

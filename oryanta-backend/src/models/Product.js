@@ -47,6 +47,10 @@ const productSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    colors: {
+      type: [String],
+      default: [],
+    },
     images: {
       type: [String],           // ← Yeh important hai
       default: [],

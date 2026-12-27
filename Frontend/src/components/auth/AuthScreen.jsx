@@ -68,7 +68,8 @@ function AuthScreen() {
       
       const res = await login(loginForm.email, loginForm.password);
       if (res.success) {
-        navigate('/home');
+        if (res.user?.role === 'admin') navigate('/dashboard', { replace: true });
+        else navigate('/home');
       } else {
         setFormError(res.error || 'Login failed. Please check your credentials.');
       }

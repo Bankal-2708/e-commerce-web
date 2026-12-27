@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 import { protect } from '../middleware/auth.js';
@@ -33,6 +33,7 @@ const sendTokenResponse = (user, statusCode, res, message) => {
       id: user._id,
       fullName: user.fullName,
       email: user.email,
+      role: user.userRole,
       userRole: user.userRole,
       upiId: user.upiId,
       createdAt: user.createdAt,
@@ -46,7 +47,12 @@ const sendTokenResponse = (user, statusCode, res, message) => {
 
 const sendOtp = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email, userRole, role } = req.body;
+    const requestedRole = userRole ?? role;
+    const suppliedRoles = [userRole, role].filter((value) => value !== undefined && value !== null);
+    if (suppliedRoles.some((value) => !['customer', 'seller'].includes(value))) {
+      return res.status(suppliedRoles.includes('admin') ? 403 : 400).json({ success: false, message: 'Registration is limited to customer and seller accounts' });
+    }
     if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -80,7 +86,12 @@ const sendOtp = async (req, res) => {
 
 const verifyOtpAndRegister = async (req, res) => {
   try {
-    const { fullName, email, password, userRole, upiId, otp } = req.body;
+    const { fullName, email, password, userRole, role, upiId, otp } = req.body;
+    const requestedRole = userRole ?? role;
+    const suppliedRoles = [userRole, role].filter((value) => value !== undefined && value !== null);
+    if (suppliedRoles.some((value) => !['customer', 'seller'].includes(value))) {
+      return res.status(suppliedRoles.includes('admin') ? 403 : 400).json({ success: false, message: 'Registration is limited to customer and seller accounts' });
+    }
 
     if (!fullName || !email || !password || !otp) {
       return res.status(400).json({ success: false, message: 'Please provide all required fields' });
@@ -102,8 +113,8 @@ const verifyOtpAndRegister = async (req, res) => {
       fullName: fullName.trim(),
       email: normalizedEmail,
       password,
-      userRole: userRole === 'seller' ? 'seller' : 'customer',
-      upiId: userRole === 'seller' && upiId ? upiId.trim() : null,
+      userRole: requestedRole === 'seller' ? 'seller' : 'customer',
+      upiId: requestedRole === 'seller' && upiId ? upiId.trim() : null,
     });
 
     // Don't need the OTP anymore
@@ -210,6 +221,9 @@ const login = async (req, res) => {
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
+    if (user.isBlocked) {
+      return res.status(403).json({ success: false, message: 'Your account has been blocked. Contact support.' });
+    }
 
     return sendTokenResponse(user, 200, res, 'Logged in successfully');
   } catch (error) {
@@ -268,3 +282,8 @@ router.post('/logout', logout);
 router.get('/me', protect, getMe);
 
 export default router;
+
+
+
+
+

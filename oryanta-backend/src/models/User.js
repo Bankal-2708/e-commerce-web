@@ -27,10 +27,19 @@ const userSchema = new mongoose.Schema(
     userRole: {
       type: String,
       enum: {
-        values: ['customer', 'seller'],
-        message: '{VALUE} is not a supported role. Choose customer or seller',
+        values: ['customer', 'seller', 'admin'],
+        message: '{VALUE} is not a supported role. Choose customer, seller, or admin',
       },
       default: 'customer',
+    },
+    isBlocked: {
+      type: Boolean,
+      default: false,
+    },
+    blockedReason: {
+      type: String,
+      default: '',
+      trim: true,
     },
     upiId: {
       type: String,
@@ -65,3 +74,4 @@ userSchema.set('toJSON', {
 });
 
 export const User = mongoose.model('User', userSchema);
+

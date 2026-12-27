@@ -3,6 +3,7 @@ import { createContext, useState, useEffect } from 'react';
 const AuthContext = createContext();
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const normalizeUser = (user) => user ? { ...user, role: user.role || user.userRole || 'customer' } : null;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -27,8 +28,9 @@ export function AuthProvider({ children }) {
 
         const data = await res.json();
         if (isMounted && data.success) {
-          setUser(data.user);
-          setUserRole(data.user.userRole || 'customer');
+          const currentUser = normalizeUser(data.user);
+          setUser(currentUser);
+          setUserRole(currentUser.role);
         }
       } catch (err) {
         console.error('Auth check failed:', err.message);
@@ -63,9 +65,10 @@ export function AuthProvider({ children }) {
         throw new Error(data.message || 'Login failed');
       }
 
-      setUser(data.user);
-      setUserRole(data.user.userRole || 'customer');
-      return { success: true, user: data.user };
+      const currentUser = normalizeUser(data.user);
+      setUser(currentUser);
+      setUserRole(currentUser.role);
+      return { success: true, user: currentUser };
     } catch (err) {
       setError(err.message);
       return { success: false, error: err.message };

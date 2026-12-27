@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
-import { Route, Routes } from 'react-router-dom';
-
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './components/ContextAPI/AuthApi/authUse';
 
 const Logo = lazy(() => import('./components/onboarding/Logo'));
 const StepOne = lazy(() => import('./components/onboarding/StepOne'));
@@ -22,14 +22,24 @@ const ProductDetails = lazy(() => import('./components/Home/Pages/productDetail.
 const Checkout = lazy(() => import('./components/Home/Pages/checkout.jsx'));
 const AIStylist = lazy(() => import('./components/Home/Pages/aiStylist.jsx'));
 const Wishlist = lazy(() => import('./components/Home/Pages/wishlist.jsx'));
-
+const DashboardLayout = lazy(() => import('./components/Dashboard/DashboardLayout'));
 
 function PageLoader() {
-  return (
-    <div className="min-h-screen w-full bg-white flex items-center justify-center">
-      <div className="w-8 h-8 border-2 border-gray-200 border-t-black rounded-full animate-spin" />
-    </div>
-  );
+  return <div className="flex min-h-screen w-full items-center justify-center bg-white"><div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-black" /></div>;
+}
+
+function LoginRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  if ((user?.role || user?.userRole) === 'admin') return <Navigate to="/dashboard" replace />;
+  return <AuthScreen />;
+}
+
+function ProtectedDashboard() {
+  const { user, loading } = useAuth();
+  if (loading) return <PageLoader />;
+  if (!user) return <Navigate to="/login" replace />;
+  return <DashboardLayout />;
 }
 
 function App() {
@@ -41,7 +51,8 @@ function App() {
           <Route path="/step-one" element={<StepOne />} />
           <Route path="/step-two" element={<StepTwo />} />
           <Route path="/step-three" element={<StepThree />} />
-          <Route path="/authscreen" element={<AuthScreen />} />
+          <Route path="/authscreen" element={<LoginRoute />} />
+          <Route path="/login" element={<LoginRoute />} />
           <Route path="/home" element={<Home />} />
           <Route path="/shopList" element={<ShopList />} />
           <Route path="/profile" element={<Profile />} />
@@ -53,14 +64,17 @@ function App() {
           <Route path="/addProduct" element={<AddProduct />} />
           <Route path="/editProduct/:id" element={<EditProduct />} />
           <Route path="/cart" element={<Cart />} />
-          <Route path='/checkout' element={<Checkout />} />
+          <Route path="/checkout" element={<Checkout />} />
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/ai-stylist" element={<AIStylist />} />
           <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/dashboard" element={<ProtectedDashboard />} />
         </Routes>
       </Suspense>
     </div>
   );
 }
-
 export default App;
+
+
+
